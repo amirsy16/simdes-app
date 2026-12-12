@@ -1,0 +1,10 @@
+# Antarmuka publik antar modul
+
+DigiSurat adalah modular monolith: enam modul di `app/Modules` (Wilayah, Penduduk, Permohonan, Surat, Notifikasi, Pengguna), masing-masing berlapis `Domain`, `Application`, dan `Infrastructure`. Supaya sebuah modul bisa diubah tanpa menggetarkan modul lain, modul hanya boleh memakai kelas miliknya sendiri atau kelas modul lain yang bertanda `#[AntarmukaPublik]`. Kelas tanpa tanda dianggap internal, termasuk model Eloquent dan repository. Efek samping antar modul (misalnya notifikasi) dipicu lewat event domain, bukan panggilan langsung.
+
+## Consequences
+
+- Yang bertanda `#[AntarmukaPublik]` hanyalah yang memang ditawarkan ke modul lain: use case di `Application`, dan event domain yang didengar modul lain. Penandanya ada di `App\Modules\AntarmukaPublik`.
+- Kode di luar modul (`app/Providers`, `routes/`, `config/`, `database/seeders`) boleh menyentuh kelas mana pun. Di sanalah modul-modul dirangkai.
+- Aturan ini dijaga Larastan lewat `Digisurat\PhpStan\AntarModulRule` (`vendor/bin/phpstan analyse`), dengan pengenal galat `digisurat.antarModul`. Berkas contoh dan ujinya ada di `phpstan/Fixtures/AntarModul` dan `tests/Feature/Arsitektur/AntarModulTest.php`.
+- Pemeriksaan membaca nama kelas dari kode, bukan dari tipe. Rujukan lewat string (`app('App\Modules\...')`) atau lewat PHPDoc tidak terdeteksi, jadi pakailah `X::class` dan type hint.

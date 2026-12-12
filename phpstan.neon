@@ -1,0 +1,18 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+        - phpstan/src
+
+    # Migrasi modul disimpan di dalam tiap modul, bukan di database/migrations.
+    databaseMigrationsPath:
+        - database/migrations
+        - app/Modules/*/Infrastructure/Database/Migrations
+
+rules:
+    # Modul hanya boleh memakai kelas publik modul lain.
+    # Lihat docs/adr/0001-antarmuka-publik-antar-modul.md.
+    - Digisurat\PhpStan\AntarModulRule

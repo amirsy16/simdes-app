@@ -1,0 +1,8 @@
+# Khusus uji aturan antar modul (tests/Feature/Arsitektur/AntarModulTest.php).
+# Cache hasilnya dipisah dari analisis biasa: uji menghapusnya setiap kali
+# dijalankan, sehingga perubahan pada aturan langsung terlihat.
+includes:
+    - ../phpstan.neon
+
+parameters:
+    tmpDir: %currentWorkingDirectory%/storage/framework/testing/phpstan-antar-modul
