@@ -30,16 +30,18 @@ final class AntarModulRule implements Rule
     public function processNode($node, $scope): array
     {
         $kelas = $node->getClassReflection();
-        $modul = self::modulDari($kelas->getName());
+        $berkas = $kelas->getFileName();
 
-        if ($modul === null || $kelas->getFileName() === null) {
+        if ($berkas === null) {
             return [];
         }
 
-        $berkas = $kelas->getFileName();
+        // Modul dibaca dari ruang nama kelas. Berkas tanpa ruang nama, misalnya
+        // migrasi, ditentukan dari jalurnya di dalam app/Modules.
+        $modul = self::modulDariRuangNama($kelas->getName()) ?? self::modulDariJalur($berkas);
 
         // Satu berkas bisa memuat lebih dari satu kelas, misalnya kelas anonim.
-        if (isset($this->sudahDiperiksa[$berkas])) {
+        if ($modul === null || isset($this->sudahDiperiksa[$berkas])) {
             return [];
         }
 
@@ -48,7 +50,7 @@ final class AntarModulRule implements Rule
         $kesalahan = [];
 
         foreach (KelasDirujuk::dariKode((string) file_get_contents($berkas)) as $rujukan) {
-            $modulLain = self::modulDari($rujukan['nama']);
+            $modulLain = self::modulDariRuangNama($rujukan['nama']);
 
             if ($modulLain === null || $modulLain === $modul || ! $this->reflectionProvider->hasClass($rujukan['nama'])) {
                 continue;
@@ -70,8 +72,15 @@ final class AntarModulRule implements Rule
         return $kesalahan;
     }
 
-    private static function modulDari(string $kelas): ?string
+    /** Modul menurut ruang nama, misalnya Wilayah untuk App\Modules\Wilayah\... */
+    private static function modulDariRuangNama(string $kelas): ?string
     {
         return preg_match('~^App\\\\Modules\\\\(\w+)\\\\~', $kelas, $cocok) === 1 ? $cocok[1] : null;
+    }
+
+    /** Modul menurut lokasi berkas, misalnya Wilayah untuk ...\app\Modules\Wilayah\... */
+    private static function modulDariJalur(string $berkas): ?string
+    {
+        return preg_match('~[\\\\/]app[\\\\/]Modules[\\\\/](\w+)[\\\\/]~', $berkas, $cocok) === 1 ? $cocok[1] : null;
     }
 }

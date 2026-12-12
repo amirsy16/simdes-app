@@ -19,6 +19,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Migrasi tiap modul ditaruh di dalam modulnya (Infrastructure/Database/
+        // Migrations) dan didaftarkan di sini dengan pemindaian, sehingga modul
+        // baru tidak perlu menyunting pendaftaran apa pun.
+        $this->loadMigrationsFrom(glob(app_path('Modules/*/Infrastructure/Database/Migrations'), GLOB_ONLYDIR) ?: []);
     }
 }

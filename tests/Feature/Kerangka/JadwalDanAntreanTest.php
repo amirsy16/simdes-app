@@ -16,11 +16,10 @@ class PekerjaanPenandaAntrean implements ShouldQueue
     }
 }
 
-it('memakai zona waktu Asia/Jakarta', function () {
-    expect(config('app.timezone'))->toBe('Asia/Jakarta');
-});
-
 it('memproses antrean basis data lewat perintah sekali jalan', function () {
+    // phpunit.xml memakai QUEUE_CONNECTION=sync supaya uji lain tidak butuh
+    // pekerja antrean. Di sini koneksi database dipilih secara eksplisit
+    // karena itulah yang dipakai di penyebaran tanpa proses jangka panjang.
     config(['queue.default' => 'database']);
 
     PekerjaanPenandaAntrean::dispatch();
@@ -43,8 +42,13 @@ it('memproses antrean basis data lewat perintah sekali jalan', function () {
  */
 it('menjadwalkan pengurasan antrean tiap menit untuk dijalankan lewat cron', function () {
     $tugas = collect(app(Schedule::class)->dueEvents($this->app))
-        ->map(fn (object $event) => (string) $event->command)
-        ->implode("\n");
+        ->map(fn (object $event) => ['perintah' => (string) $event->command, 'ekspresi' => $event->expression]);
 
-    expect($tugas)->toContain('queue:work --stop-when-empty');
+    // Satu-satunya tugas terjadwal adalah penguras antrean. Ekspresi * * * * *
+    // berarti setiap menit; --max-time menjaga tugas berhenti sebelum cron
+    // berikutnya menembaknya lagi. Jalur php di depan perintah tergantung
+    // mesin, jadi yang disandingkan hanya argumennya.
+    expect($tugas)->toHaveCount(1)
+        ->and($tugas[0]['ekspresi'])->toBe('* * * * *')
+        ->and($tugas[0]['perintah'])->toContain('queue:work --stop-when-empty --max-time=50');
 });

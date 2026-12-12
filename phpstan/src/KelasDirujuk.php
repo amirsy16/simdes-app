@@ -4,8 +4,9 @@ namespace Digisurat\PhpStan;
 
 /**
  * Membaca kode PHP dan mengumpulkan nama lengkap setiap kelas yang disebut di
- * dalamnya. Nama pendek tanpa impor tidak dihitung, karena hanya bisa merujuk
- * kelas di ruang nama sendiri.
+ * dalamnya, termasuk yang hanya disebut di PHPDoc. Nama pendek tanpa impor
+ * tidak dihitung, karena hanya bisa merujuk kelas di ruang nama sendiri. Nama
+ * di dalam string tidak dibaca.
  */
 final class KelasDirujuk
 {
@@ -14,6 +15,9 @@ final class KelasDirujuk
 
     /** Token yang dilewati saat mencari token sebelum atau sesudahnya. */
     private const SPASI = [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT];
+
+    /** Nama yang memuat pemisah ruang nama, boleh diawali garis miring terbalik. */
+    private const NAMA_BERKUALIFIKASI = '~(?<![\w\\\\])\\\\?[A-Za-z_]\w*(?:\\\\[A-Za-z_]\w*)+~';
 
     /**
      * @param  list<array{int, string, int}|string>  $token  Hasil token_get_all()
@@ -39,6 +43,7 @@ final class KelasDirujuk
         $dalamImpor = false;
         $lewatiImpor = false;
         $hasil = [];
+        $doc = [];
 
         for ($i = 0, $jumlah = count($this->token); $i < $jumlah; $i++) {
             $t = $this->token[$i];
@@ -59,6 +64,13 @@ final class KelasDirujuk
                 } elseif ($dalamImpor && $t === '{') {
                     $awalan[] = $awalanTunda;
                 }
+
+                continue;
+            }
+
+            // PHPDoc dibaca belakangan, setelah semua impor diketahui.
+            if ($t[0] === T_DOC_COMMENT) {
+                $doc[] = $t;
 
                 continue;
             }
@@ -125,18 +137,45 @@ final class KelasDirujuk
                     $impor[$sebutan] = $nama;
                 }
             } elseif (! str_starts_with($t[1], '\\')) {
-                $ruas = explode('\\', $nama);
-                $pertama = array_shift($ruas);
-
-                if (isset($impor[$pertama])) {
-                    $nama = $impor[$pertama].($ruas === [] ? '' : '\\'.implode('\\', $ruas));
-                }
+                $nama = self::gantiAlias($nama, $impor);
             }
 
             $hasil[] = ['nama' => $nama, 'baris' => $t[2]];
         }
 
+        foreach ($doc as [, $teks, $barisAwal]) {
+            preg_match_all(self::NAMA_BERKUALIFIKASI, $teks, $cocok, PREG_OFFSET_CAPTURE);
+
+            foreach ($cocok[0] as [$nama, $offset]) {
+                $mutlak = str_starts_with($nama, '\\');
+                $nama = self::gantiAlias(ltrim($nama, '\\'), $mutlak ? [] : $impor);
+                $baris = $barisAwal + substr_count(substr($teks, 0, $offset), "\n");
+
+                $hasil[] = ['nama' => $nama, 'baris' => $baris];
+            }
+        }
+
+        usort($hasil, static fn (array $a, array $b): int => $a['baris'] <=> $b['baris']);
+
         return $hasil;
+    }
+
+    /**
+     * Mengganti ruas pertama dengan impor yang disebut sama, misalnya Benda
+     * menjadi App\Modules\ContohPenerima\Domain\BendaInternal.
+     *
+     * @param  array<string, string>  $impor
+     */
+    private static function gantiAlias(string $nama, array $impor): string
+    {
+        $ruas = explode('\\', $nama);
+        $pertama = array_shift($ruas);
+
+        if (! isset($impor[$pertama])) {
+            return $nama;
+        }
+
+        return $impor[$pertama].($ruas === [] ? '' : '\\'.implode('\\', $ruas));
     }
 
     private function sesudah(int $i): int

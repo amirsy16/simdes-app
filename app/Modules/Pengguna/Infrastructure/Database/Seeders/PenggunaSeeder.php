@@ -15,7 +15,9 @@ class PenggunaSeeder extends Seeder
             ['nama' => 'Staf Kecamatan', 'username' => 'staf-kecamatan', 'peran' => Peran::StafKecamatan],
             ['nama' => 'Staf Kelurahan', 'username' => 'staf-kelurahan', 'peran' => Peran::StafKelurahan],
         ] as $akun) {
-            Pengguna::updateOrCreate(
+            // firstOrCreate, bukan updateOrCreate: pengisian ulang tidak boleh
+            // menimpa nama dan kata sandi yang sudah diubah petugasnya.
+            Pengguna::firstOrCreate(
                 ['username' => $akun['username']],
                 [
                     'nama' => $akun['nama'],

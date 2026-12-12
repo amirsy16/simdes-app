@@ -41,3 +41,9 @@ it('menolak masuk bila kata sandi salah', function () {
 
     $this->assertGuest();
 });
+
+it('memberi pesan isian wajib dalam bahasa Indonesia', function () {
+    $halaman = Livewire::test(MasukPanel::class)->call('authenticate')->assertHasFormErrors(['username' => 'required']);
+
+    expect($halaman->instance()->getErrorBag()->first('data.username'))->toBe('Nama pengguna wajib diisi.');
+});

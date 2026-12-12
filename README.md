@@ -54,16 +54,18 @@ Panel petugas dimasuki dengan nama pengguna dan kata sandi.
 | Staf kecamatan | `staf-kecamatan` | `password` |
 | Staf kelurahan | `staf-kelurahan` | `password` |
 
-Mengisi ulang data awal aman diulang: `php artisan db:seed`.
+Mengisi ulang data awal boleh diulang: `php artisan db:seed` hanya menambah akun contoh yang belum ada, tanpa mengubah akun yang sudah ada.
 
 ## Pemeriksaan kode
 
 ```bash
-vendor/bin/pint --test          # gaya kode, tanpa mengubah berkas
-vendor/bin/pint                 # gaya kode, sekaligus memperbaiki
-vendor/bin/phpstan analyse      # analisis statis, termasuk aturan antar modul
-php artisan test                # seluruh uji
+vendor/bin/pint --test                          # gaya kode, tanpa mengubah berkas
+vendor/bin/pint                                 # gaya kode, sekaligus memperbaiki
+vendor/bin/phpstan analyse --memory-limit=512M  # analisis statis, termasuk aturan antar modul
+php artisan test                                # seluruh uji
 ```
+
+Batas memori 512M perlu untuk analisis dengan cache hasil yang kosong; dengan bawaan PHP (128M) proses analisisnya bisa kehabisan memori.
 
 Uji memakai basis data MySQL `digisurat_test` dan mengosongkannya setiap kali dijalankan, jadi jangan pakai nama itu untuk data lain.
 
@@ -89,7 +91,8 @@ app/
 │   ├── Notifikasi/     Pesan keluar dan tautan ajaib
 │   └── Pengguna/       Akun panel dan peran
 └── Providers/          Rangkaian aplikasi, termasuk panel Filament
-phpstan/                Aturan Larastan antar modul, berkas contoh, dan ujinya
+lang/id/                Terjemahan pesan bawaan Laravel dalam bahasa Indonesia
+phpstan/                Aturan Larastan antar modul beserta berkas contohnya
 ```
 
 Tiap modul berlapis `Domain`, `Application`, dan `Infrastructure`. Modul hanya boleh memakai kelas publik modul lain; aturan itu dijelaskan di [`docs/adr/0001-antarmuka-publik-antar-modul.md`](docs/adr/0001-antarmuka-publik-antar-modul.md).

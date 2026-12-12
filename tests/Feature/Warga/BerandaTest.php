@@ -8,7 +8,7 @@ it('menampilkan nama DigiSurat dan tombol Buat Surat', function () {
 });
 
 it('tidak memuat aset Filament maupun Livewire', function () {
-    $html = $this->get('/')->getContent();
+    $html = strtolower((string) $this->get('/')->getContent());
 
     expect($html)->not->toContain('filament')->not->toContain('livewire');
 });
