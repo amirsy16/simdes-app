@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/warga.css', 'resources/js/warga.js'],
+            input: ['resources/css/warga.css', 'resources/js/warga.js', 'resources/css/filament/panel/theme.css'],
             refresh: true,
         }),
         tailwindcss(),

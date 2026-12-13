@@ -10,6 +10,12 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
+/**
+ * @property string $nama
+ * @property string $username
+ * @property string $password
+ * @property Peran $peran
+ */
 #[Fillable(['nama', 'username', 'password', 'peran'])]
 #[Hidden(['password', 'remember_token'])]
 class Pengguna extends Authenticatable implements FilamentUser, HasName

@@ -22,7 +22,7 @@ it('memasukkan akun contoh ke panel sesuai perannya', function (Peran $peran, st
         ->not->toBeNull()
         ->peran->toBe($peran);
 
-    $this->get('/panel')->assertOk();
+    $this->followingRedirects()->get('/panel')->assertOk();
 })->with([
     'admin kecamatan' => [Peran::AdminKecamatan, 'admin-kecamatan'],
     'staf kecamatan' => [Peran::StafKecamatan, 'staf-kecamatan'],

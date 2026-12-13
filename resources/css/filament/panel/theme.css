@@ -1,0 +1,14 @@
+@import url('https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700&display=swap');
+
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../vendor/filament/**/*.blade.php';
+@source '../../../../resources/views/filament/**/*.blade.php';
+@source '../../../../app/Modules/**/*.blade.php';
+
+@theme {
+    /* Font panel: Plus Jakarta Sans, buatan desainer Indonesia. Palet warna
+       hijau DigiSurat ditetapkan lewat ->colors() di penyedia panel. */
+    --font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+

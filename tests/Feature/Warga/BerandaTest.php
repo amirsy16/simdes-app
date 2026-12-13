@@ -1,10 +1,24 @@
 <?php
 
+use App\Modules\Pengguna\Infrastructure\Model\IdentitasSitus;
+
 it('menampilkan nama DigiSurat dan tombol Buat Surat', function () {
     $this->get('/')
         ->assertOk()
         ->assertSee('DigiSurat')
         ->assertSee('Buat Surat');
+});
+
+it('menampilkan nama situs dan logo yang diatur di identitas', function () {
+    IdentitasSitus::query()->create([
+        'nama_situs' => 'Surat Kecamatan Alam Barajo',
+        'logo' => 'logo/contoh.png',
+    ]);
+
+    $html = (string) $this->get('/')->getContent();
+
+    expect($html)->toContain('Surat Kecamatan Alam Barajo')
+        ->and($html)->toContain('/storage/logo/contoh.png');
 });
 
 it('tidak memuat aset Filament maupun Livewire', function () {

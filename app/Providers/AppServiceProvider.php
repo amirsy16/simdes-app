@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Modules\Pengguna\Infrastructure\Model\IdentitasSitus;
+use App\Modules\Pengguna\Infrastructure\Policy\IdentitasSitusPolicy;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -23,5 +26,7 @@ class AppServiceProvider extends ServiceProvider
         // Migrations) dan didaftarkan di sini dengan pemindaian, sehingga modul
         // baru tidak perlu menyunting pendaftaran apa pun.
         $this->loadMigrationsFrom(glob(app_path('Modules/*/Infrastructure/Database/Migrations'), GLOB_ONLYDIR) ?: []);
+
+        Gate::policy(IdentitasSitus::class, IdentitasSitusPolicy::class);
     }
 }
