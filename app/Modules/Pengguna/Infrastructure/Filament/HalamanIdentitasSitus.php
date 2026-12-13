@@ -38,10 +38,12 @@ class HalamanIdentitasSitus extends Page
 
     public function mount(): void
     {
-        $identitas = IdentitasSitus::query()->firstOrNew([], ['nama_situs' => LihatIdentitasSitus::NAMA_BAKU]);
+        // Nilai bawaan diputuskan oleh use case yang sama dengan yang dipakai
+        // beranda warga, sehingga default tidak terduplikasi di sini.
+        $identitas = app(LihatIdentitasSitus::class)->ambil();
 
         $this->form->fill([
-            'nama_situs' => $identitas->nama_situs,
+            'nama_situs' => $identitas->namaSitus,
             'logo' => $identitas->logo,
         ]);
     }

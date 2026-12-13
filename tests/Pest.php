@@ -9,5 +9,14 @@ use Tests\TestCase;
  */
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->beforeEach(fn () => $this->withoutVite())
+    ->beforeEach(function () {
+        $this->withoutVite();
+
+        // Uji halaman panel merender komponen Livewire, dan Livewire menyimpan
+        // tanda itu di properti statik untuk menginjeksikan asetnya ke respons
+        // non-Livewire berikutnya (perilaku navigasi SPA Livewire). Tanpa
+        // dibersihkan, aset itu bocor ke uji halaman warga pada proses yang
+        // sama. flushState() menyetel ulang semua statik komponen Livewire.
+        app('livewire')->flushState();
+    })
     ->in('Feature');

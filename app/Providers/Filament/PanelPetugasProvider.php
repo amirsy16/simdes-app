@@ -16,7 +16,6 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class PanelPetugasProvider extends PanelProvider
@@ -28,7 +27,9 @@ class PanelPetugasProvider extends PanelProvider
             ->id('panel')
             ->path('panel')
             ->login(MasukPanel::class)
-            // Palet DigiSurat: hijau yang sama dengan tombol sisi warga.
+            // Font dan palet hijau DigiSurat: hijau yang sama dengan tombol
+            // sisi warga. font() juga memuat berkas fontnya.
+            ->font('Plus Jakarta Sans', url: 'https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700&display=swap')
             ->colors([
                 'primary' => [
                     50 => '#f0fdf4',
@@ -47,7 +48,11 @@ class PanelPetugasProvider extends PanelProvider
             // Nama dan logo diambil dari identitas situs yang diatur admin
             // kecamatan, jadi keduanya dinamis per permintaan.
             ->brandName(fn (): string => app(LihatIdentitasSitus::class)->ambil()->namaSitus)
-            ->brandLogo(fn (): ?string => $this->urlLogo())
+            ->brandLogo(function (): ?string {
+                $lihatIdentitas = app(LihatIdentitasSitus::class);
+
+                return $lihatIdentitas->urlLogo($lihatIdentitas->ambil());
+            })
             ->brandLogoHeight('2.5rem')
             // Palet warna, font, dan isi panel ditentukan tema ini.
             ->viteTheme('resources/css/filament/panel/theme.css')
@@ -71,12 +76,5 @@ class PanelPetugasProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
-    }
-
-    private function urlLogo(): ?string
-    {
-        $logo = app(LihatIdentitasSitus::class)->ambil()->logo;
-
-        return $logo === null ? null : Storage::disk('public')->url($logo);
     }
 }

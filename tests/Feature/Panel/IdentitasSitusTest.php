@@ -8,6 +8,15 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
+/*
+ * Kedua peran staf diuji dengan dataset yang sama di beberapa perilaku:
+ * halaman identitas ditolak dan menunya tidak tampil.
+ */
+dataset('peran selain admin', [
+    'staf kecamatan' => [Peran::StafKecamatan, 'staf-kecamatan'],
+    'staf kelurahan' => [Peran::StafKelurahan, 'staf-kelurahan'],
+]);
+
 it('menyimpan nama situs dan logo dari panel oleh admin kecamatan', function () {
     Storage::fake('public');
     $this->seed();
@@ -35,10 +44,7 @@ it('menolak peran selain admin kecamatan membuka halaman identitas', function (P
     $this->actingAs(Pengguna::query()->where('username', $namaPengguna)->sole());
 
     Livewire::test(HalamanIdentitasSitus::class)->assertForbidden();
-})->with([
-    'staf kecamatan' => [Peran::StafKecamatan, 'staf-kecamatan'],
-    'staf kelurahan' => [Peran::StafKelurahan, 'staf-kelurahan'],
-]);
+})->with('peran selain admin');
 
 it('menyembunyikan menu identitas situs dari peran selain admin kecamatan', function (Peran $peran, string $namaPengguna) {
     $this->seed();
@@ -46,10 +52,7 @@ it('menyembunyikan menu identitas situs dari peran selain admin kecamatan', func
     $this->actingAs(Pengguna::query()->where('username', $namaPengguna)->sole());
 
     $this->followingRedirects()->get('/panel')->assertOk()->assertDontSee('Identitas situs');
-})->with([
-    'staf kecamatan' => [Peran::StafKecamatan, 'staf-kecamatan'],
-    'staf kelurahan' => [Peran::StafKelurahan, 'staf-kelurahan'],
-]);
+})->with('peran selain admin');
 
 it('menampilkan identitas di halaman masuk panel dan di navigasi panel', function () {
     Storage::fake('public');
