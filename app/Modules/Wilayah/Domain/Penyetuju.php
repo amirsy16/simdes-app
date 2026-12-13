@@ -9,7 +9,7 @@ use App\Modules\AntarmukaPublik;
  * Nama dan nomor WhatsApp bisa belum diisi admin.
  */
 #[AntarmukaPublik]
-final class Penetuju
+final class Penyetuju
 {
     public function __construct(
         public readonly ?string $nama,

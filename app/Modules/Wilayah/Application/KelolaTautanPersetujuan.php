@@ -25,10 +25,14 @@ final class KelolaTautanPersetujuan
 
     public function cabut(Tahap $tahap, int $wilayahId): void
     {
-        TautanPersetujuan::query()->updateOrCreate(
-            ['tahap' => $tahap->value, 'wilayah_id' => $wilayahId],
-            ['token_hash' => null, 'dicabut_pada' => now()],
-        );
+        // Hanya baris yang sudah ada: mencabut penyetuju yang belum pernah
+        // punya tautan tidak membuat baris baru, dan mencabut ulang tidak
+        // menggeser waktu pencabutan pertama.
+        TautanPersetujuan::query()
+            ->where('tahap', $tahap->value)
+            ->where('wilayah_id', $wilayahId)
+            ->whereNotNull('token_hash')
+            ->update(['token_hash' => null, 'dicabut_pada' => now()]);
     }
 
     public function punyaTautan(Tahap $tahap, int $wilayahId): bool

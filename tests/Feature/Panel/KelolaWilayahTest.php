@@ -9,16 +9,6 @@ use App\Modules\Wilayah\Infrastructure\Filament\RwResource\Pages\CreateRw;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
-function masukAdminKecamatan(): Pengguna
-{
-    test()->seed();
-
-    $pengguna = Pengguna::query()->where('username', 'admin-kecamatan')->sole();
-    test()->actingAs($pengguna);
-
-    return $pengguna;
-}
-
 it('mengubah lurah kelurahan dari panel', function () {
     $admin = masukAdminKecamatan();
     $kelurahanId = DB::table('kelurahan')->where('nama', 'Bagan Pete')->value('id');

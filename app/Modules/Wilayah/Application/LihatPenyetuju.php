@@ -3,7 +3,7 @@
 namespace App\Modules\Wilayah\Application;
 
 use App\Modules\AntarmukaPublik;
-use App\Modules\Wilayah\Domain\Penetuju;
+use App\Modules\Wilayah\Domain\Penyetuju;
 use App\Modules\Wilayah\Domain\Tahap;
 use App\Modules\Wilayah\Infrastructure\Model\Kecamatan;
 use App\Modules\Wilayah\Infrastructure\Model\Kelurahan;
@@ -17,9 +17,9 @@ use App\Modules\Wilayah\Infrastructure\Model\Rw;
  * Tahap::Lurah, id kecamatan untuk Tahap::Camat).
  */
 #[AntarmukaPublik]
-final class LihatPenetuju
+final class LihatPenyetuju
 {
-    public function penetujuTahap(Tahap $tahap, int $wilayahId): ?Penetuju
+    public function penyetujuTahap(Tahap $tahap, int $wilayahId): ?Penyetuju
     {
         [$model, $kolomNama, $kolomWa] = match ($tahap) {
             Tahap::Rt => [Rt::find($wilayahId), 'nama_ketua', 'nomor_wa_ketua'],
@@ -32,6 +32,6 @@ final class LihatPenetuju
             return null;
         }
 
-        return new Penetuju($model->{$kolomNama}, $model->{$kolomWa});
+        return new Penyetuju($model->{$kolomNama}, $model->{$kolomWa});
     }
 }

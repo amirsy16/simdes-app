@@ -15,6 +15,8 @@ use UnitEnum;
 
 class RwResource extends Resource
 {
+    use KelolaWilayahSaja;
+
     protected static ?string $model = Rw::class;
 
     protected static ?string $navigationLabel = 'RW';
@@ -24,11 +26,6 @@ class RwResource extends Resource
     protected static string|UnitEnum|null $navigationGroup = 'Wilayah';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-building-office-2';
-
-    public static function canAccess(): bool
-    {
-        return (bool) auth()->user()?->can('kelola-wilayah');
-    }
 
     public static function form(Schema $schema): Schema
     {

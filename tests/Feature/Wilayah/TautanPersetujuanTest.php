@@ -52,3 +52,13 @@ it('mencabut tautan sehingga tidak ada token yang berlaku', function () {
         ->and($tautan->dicabut_pada)->not->toBeNull()
         ->and($kelola->punyaTautan(Tahap::Rw, $rwId))->toBeFalse();
 });
+
+it('tidak membuat baris baru saat mencabut penyetuju yang belum pernah punya tautan', function () {
+    $this->seed();
+
+    $rwId = DB::table('rw')->orderBy('id')->value('id');
+
+    app(KelolaTautanPersetujuan::class)->cabut(Tahap::Rw, $rwId);
+
+    expect(DB::table('tautan_persetujuan')->where('tahap', 'rw')->where('wilayah_id', $rwId)->exists())->toBeFalse();
+});

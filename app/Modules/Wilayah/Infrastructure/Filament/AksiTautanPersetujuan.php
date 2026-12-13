@@ -31,7 +31,7 @@ final class AksiTautanPersetujuan
 
                     Notification::make()
                         ->title('Tautan persetujuan siap. Salin sekarang; tidak ditampilkan lagi.')
-                        ->body(url('/persetujuan/'.$token))
+                        ->body(route('persetujuan', $token))
                         ->persistent()
                         ->success()
                         ->send();

@@ -17,6 +17,8 @@ use UnitEnum;
  */
 class HalamanCamat extends Page
 {
+    use KelolaWilayahSaja;
+
     protected static ?string $navigationLabel = 'Camat';
 
     protected static ?string $title = 'Camat';
@@ -32,16 +34,15 @@ class HalamanCamat extends Page
     /** @var array<string, mixed> */
     public ?array $data = [];
 
-    public static function canAccess(array $parameters = []): bool
-    {
-        return (bool) auth()->user()?->can('kelola-wilayah');
-    }
-
     protected function getHeaderActions(): array
     {
-        $kecamatanId = Kecamatan::query()->value('id');
+        $kecamatan = Kecamatan::query()->first();
 
-        return AksiTautanPersetujuan::kelola(Tahap::Camat, fn (): int => (int) $kecamatanId);
+        if ($kecamatan === null) {
+            return [];
+        }
+
+        return AksiTautanPersetujuan::kelola(Tahap::Camat, fn (): int => $kecamatan->id);
     }
 
     public function mount(): void

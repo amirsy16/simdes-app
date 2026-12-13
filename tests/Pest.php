@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Pengguna\Domain\Peran;
+use App\Modules\Pengguna\Infrastructure\Model\Pengguna;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -21,6 +22,19 @@ pest()->extend(TestCase::class)
         app('livewire')->flushState();
     })
     ->in('Feature');
+
+/*
+ * Helper bersama: masuk sebagai admin kecamatan untuk uji panel.
+ */
+function masukAdminKecamatan(): Pengguna
+{
+    test()->seed();
+
+    $pengguna = Pengguna::query()->where('username', 'admin-kecamatan')->sole();
+    test()->actingAs($pengguna);
+
+    return $pengguna;
+}
 
 /*
  * Dataset bersama: peran di luar admin kecamatan, dipakai beberapa uji hak

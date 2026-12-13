@@ -2,15 +2,13 @@
 
 namespace App\Modules\Wilayah\Infrastructure\Filament\RwResource\Pages;
 
+use App\Modules\Wilayah\Infrastructure\Filament\KelolaWilayahSaja;
 use App\Modules\Wilayah\Infrastructure\Filament\RwResource;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateRw extends CreateRecord
 {
-    protected static string $resource = RwResource::class;
+    use KelolaWilayahSaja;
 
-    public static function canAccess(array $parameters = []): bool
-    {
-        return (bool) auth()->user()?->can('kelola-wilayah');
-    }
+    protected static string $resource = RwResource::class;
 }

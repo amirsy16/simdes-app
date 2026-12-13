@@ -14,6 +14,8 @@ use UnitEnum;
 
 class KelurahanResource extends Resource
 {
+    use KelolaWilayahSaja;
+
     protected static ?string $model = Kelurahan::class;
 
     protected static ?string $navigationLabel = 'Kelurahan';
@@ -27,11 +29,6 @@ class KelurahanResource extends Resource
     public static function canCreate(): bool
     {
         return false;
-    }
-
-    public static function canAccess(): bool
-    {
-        return (bool) auth()->user()?->can('kelola-wilayah');
     }
 
     public static function form(Schema $schema): Schema
