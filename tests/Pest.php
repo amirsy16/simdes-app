@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Pengguna\Domain\Peran;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -20,3 +21,12 @@ pest()->extend(TestCase::class)
         app('livewire')->flushState();
     })
     ->in('Feature');
+
+/*
+ * Dataset bersama: peran di luar admin kecamatan, dipakai beberapa uji hak
+ * akses yang perilakunya sama (ditolak, menu tak terlihat).
+ */
+dataset('peran selain admin', [
+    'staf kecamatan' => [Peran::StafKecamatan, 'staf-kecamatan'],
+    'staf kelurahan' => [Peran::StafKelurahan, 'staf-kelurahan'],
+]);

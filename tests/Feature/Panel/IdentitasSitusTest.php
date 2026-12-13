@@ -8,15 +8,6 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
-/*
- * Kedua peran staf diuji dengan dataset yang sama di beberapa perilaku:
- * halaman identitas ditolak dan menunya tidak tampil.
- */
-dataset('peran selain admin', [
-    'staf kecamatan' => [Peran::StafKecamatan, 'staf-kecamatan'],
-    'staf kelurahan' => [Peran::StafKelurahan, 'staf-kelurahan'],
-]);
-
 it('menyimpan nama situs dan logo dari panel oleh admin kecamatan', function () {
     Storage::fake('public');
     $this->seed();
