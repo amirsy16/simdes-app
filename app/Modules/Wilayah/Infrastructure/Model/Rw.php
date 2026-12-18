@@ -5,6 +5,7 @@ namespace App\Modules\Wilayah\Infrastructure\Model;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['kelurahan_id', 'nama', 'nama_ketua', 'nomor_wa_ketua'])]
 class Rw extends Model
@@ -14,5 +15,10 @@ class Rw extends Model
     public function kelurahan(): BelongsTo
     {
         return $this->belongsTo(Kelurahan::class, 'kelurahan_id');
+    }
+
+    public function rts(): HasMany
+    {
+        return $this->hasMany(Rt::class, 'rw_id');
     }
 }

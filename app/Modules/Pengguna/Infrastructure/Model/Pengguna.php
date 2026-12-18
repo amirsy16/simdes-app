@@ -15,8 +15,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @property string $username
  * @property string $password
  * @property Peran $peran
+ * @property int|null $kelurahan_id
  */
-#[Fillable(['nama', 'username', 'password', 'peran'])]
+#[Fillable(['nama', 'username', 'password', 'peran', 'kelurahan_id'])]
 #[Hidden(['password', 'remember_token'])]
 class Pengguna extends Authenticatable implements FilamentUser, HasName
 {
