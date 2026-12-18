@@ -3,6 +3,7 @@
 use App\Modules\Pengguna\Domain\Peran;
 use App\Modules\Pengguna\Infrastructure\Model\Pengguna;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /*
@@ -34,6 +35,39 @@ function masukAdminKecamatan(): Pengguna
     test()->actingAs($pengguna);
 
     return $pengguna;
+}
+
+/*
+ * Helper bersama: simpul wilayah pertama dari sebuah kelurahan — dipakai uji
+ * yang perlu RT di dalam maupun di luar lingkup akunnya.
+ */
+function simpulKelurahan(string $namaKelurahan): array
+{
+    $kelurahanId = DB::table('kelurahan')->where('nama', $namaKelurahan)->value('id');
+    $rwId = DB::table('rw')->where('kelurahan_id', $kelurahanId)->orderBy('id')->value('id');
+    $rtId = DB::table('rt')->where('rw_id', $rwId)->orderBy('id')->value('id');
+
+    return [
+        'kelurahanId' => (int) $kelurahanId,
+        'namaKelurahan' => $namaKelurahan,
+        'rwId' => (int) $rwId,
+        'namaRw' => (string) DB::table('rw')->where('id', $rwId)->value('nama'),
+        'rtId' => (int) $rtId,
+        'namaRt' => (string) DB::table('rt')->where('id', $rtId)->value('nama'),
+    ];
+}
+
+/*
+ * Helper bersama: semua id RT di sebuah kelurahan, untuk membatasi kueri uji.
+ */
+function rtIdsKelurahan(int $kelurahanId): array
+{
+    return DB::table('rt')
+        ->join('rw', 'rw.id', '=', 'rt.rw_id')
+        ->where('rw.kelurahan_id', $kelurahanId)
+        ->select('rt.id')
+        ->pluck('rt.id')
+        ->all();
 }
 
 /*

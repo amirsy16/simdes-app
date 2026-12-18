@@ -2,8 +2,7 @@
 
 namespace App\Modules\Penduduk\Infrastructure\Filament;
 
-use App\Modules\Pengguna\Application\LihatLingkupAkun;
-use App\Modules\Wilayah\Application\LihatWilayahWarga;
+use App\Modules\Penduduk\Application\PeriksaLingkupRt;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Facades\Auth;
@@ -16,16 +15,10 @@ final class AturanRtDalamLingkup implements ValidationRule
 {
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $kelurahanId = app(LihatLingkupAkun::class)->kelurahanId((int) Auth::id());
+        $alasan = PeriksaLingkupRt::alasan((int) Auth::id(), (int) $value);
 
-        if ($kelurahanId === null) {
-            return;
-        }
-
-        $wilayah = app(LihatWilayahWarga::class)->wargaDariRt((int) $value);
-
-        if ($wilayah === null || $wilayah->kelurahanId !== $kelurahanId) {
-            $fail('RT berada di luar kelurahan Anda.');
+        if ($alasan !== null) {
+            $fail($alasan);
         }
     }
 }

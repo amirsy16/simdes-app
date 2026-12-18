@@ -2,6 +2,7 @@
 
 use App\Modules\Penduduk\Infrastructure\Filament\PendudukResource\Pages\ListPenduduk;
 use App\Modules\Penduduk\Infrastructure\Imports\PendudukImporter;
+use App\Modules\Penduduk\Infrastructure\Model\Penduduk;
 use App\Modules\Pengguna\Infrastructure\Model\Pengguna;
 use Filament\Actions\Imports\Models\FailedImportRow;
 use Filament\Actions\Imports\Models\Import;
@@ -63,15 +64,6 @@ it('mengimpor berkas CSV lewat aksi panel dan mencatat baris gagal beserta alasa
 
     $import = Import::query()->orderBy('id')->first();
 
-    echo 'import ada: ', $import ? 'ya' : 'tidak', '
-';
-    if ($import) {
-        echo 'total: ', $import->total_rows, ' sukses: ', $import->successful_rows, ' gagal: ', $import->getFailedRowsCount(), '
-';
-    }
-    echo 'gagal_tercatat: ', FailedImportRow::count(), '
-';
-
     expect($import)->not->toBeNull()
         ->and($import->getFailedRowsCount())->toBe(1);
 
@@ -106,16 +98,13 @@ it('staf kelurahan mengimpor kelurahannya sendiri dan gagal di kelurahan lain', 
 
     $barisDalam = barisImpor(); // Bagan Pete — lingkup staf ini.
 
-    $kelurahanLain = DB::table('kelurahan')->where('nama', 'Rawa Sari')->value('id');
-    $rwLain = DB::table('rw')->where('kelurahan_id', $kelurahanLain)->orderBy('id')->value('id');
-    $rtLain = DB::table('rt')->where('rw_id', $rwLain)->orderBy('id')->value('id');
-    $namaRtLain = DB::table('rt')->where('id', $rtLain)->value('nama');
+    $simpulLain = simpulKelurahan('Rawa Sari');
 
     $barisLuar = barisImpor();
     $barisLuar['nik'] = '1671019901010021';
-    $barisLuar['kelurahan'] = 'Rawa Sari';
-    $barisLuar['rw'] = DB::table('rw')->where('id', $rwLain)->value('nama');
-    $barisLuar['rt'] = $namaRtLain;
+    $barisLuar['kelurahan'] = $simpulLain['namaKelurahan'];
+    $barisLuar['rw'] = $simpulLain['namaRw'];
+    $barisLuar['rt'] = $simpulLain['namaRt'];
 
     $pengujian = TestableImport::make(PendudukImporter::class, null, [], imporUji($pengguna, []));
 
@@ -142,4 +131,27 @@ it('menolak baris dengan wilayah yang tidak dikenal', function () {
     $pengujian->assertHasRowFailure('Wilayah tidak dikenal: nama kelurahan, RW, atau RT tidak cocok.');
 
     expect(DB::table('penduduk')->where('nik', '1671019901010012')->exists())->toBeFalse();
+});
+
+it('staf kelurahan tidak memindahkan NIK yang sudah terdaftar di kelurahan lain', function () {
+    $this->seed();
+    $pengguna = Pengguna::query()->where('username', 'staf-kelurahan')->sole();
+
+    // NIK milik warga kelurahan lain, tetapi baris impornya memakai RT dalam
+    // lingkup — persis jalur yang bisa memindahkan penduduk antar kelurahan.
+    $simpulLain = simpulKelurahan('Rawa Sari');
+    $pendudukLain = Penduduk::query()
+        ->whereIn('rt_id', rtIdsKelurahan($simpulLain['kelurahanId']))
+        ->first();
+
+    $baris = barisImpor();
+    $baris['nik'] = $pendudukLain->nik;
+
+    $pengujian = TestableImport::make(PendudukImporter::class, null, [], imporUji($pengguna, []));
+
+    $pengujian->import($baris);
+    $pengujian->assertHasRowFailure('NIK sudah terdaftar di kelurahan lain.');
+
+    // Data asli tidak berubah.
+    expect($pendudukLain->fresh()->nama)->toBe($pendudukLain->nama);
 });

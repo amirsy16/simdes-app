@@ -11,7 +11,7 @@ class Penduduk extends Model
     protected $table = 'penduduk';
 
     /**
-     * Get the attributes that should be cast.
+     * Atribut yang harus dikonversi tipe datanya.
      *
      * @return array<string, string>
      */

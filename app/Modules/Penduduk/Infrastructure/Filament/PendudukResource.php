@@ -127,11 +127,17 @@ class PendudukResource extends Resource
         ];
     }
 
+    /** Satu bentuk untuk semua pilihan wilayah: id => nama. */
+    private static function opsi(array $simpul): array
+    {
+        return collect($simpul)
+            ->mapWithKeys(fn (array $s) => [$s['id'] => $s['nama']])
+            ->all();
+    }
+
     private static function opsiKelurahan(): array
     {
-        return collect(app(DaftarWilayah::class)->kelurahan())
-            ->mapWithKeys(fn (array $kelurahan) => [$kelurahan['id'] => $kelurahan['nama']])
-            ->all();
+        return self::opsi(app(DaftarWilayah::class)->kelurahan());
     }
 
     private static function opsiRw(?int $kelurahanId): array
@@ -140,9 +146,7 @@ class PendudukResource extends Resource
             return [];
         }
 
-        return collect(app(DaftarWilayah::class)->rwDiKelurahan($kelurahanId))
-            ->mapWithKeys(fn (array $rw) => [$rw['id'] => $rw['nama']])
-            ->all();
+        return self::opsi(app(DaftarWilayah::class)->rwDiKelurahan($kelurahanId));
     }
 
     private static function opsiRt(?int $rwId): array
@@ -151,8 +155,6 @@ class PendudukResource extends Resource
             return [];
         }
 
-        return collect(app(DaftarWilayah::class)->rtDiRw($rwId))
-            ->mapWithKeys(fn (array $rt) => [$rt['id'] => $rt['nama']])
-            ->all();
+        return self::opsi(app(DaftarWilayah::class)->rtDiRw($rwId));
     }
 }

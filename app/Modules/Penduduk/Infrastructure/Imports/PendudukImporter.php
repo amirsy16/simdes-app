@@ -2,10 +2,9 @@
 
 namespace App\Modules\Penduduk\Infrastructure\Imports;
 
+use App\Modules\Penduduk\Application\PeriksaLingkupRt;
 use App\Modules\Penduduk\Infrastructure\Model\Penduduk;
-use App\Modules\Pengguna\Application\LihatLingkupAkun;
 use App\Modules\Wilayah\Application\CariSimpulWilayah;
-use App\Modules\Wilayah\Application\LihatWilayahWarga;
 use Filament\Actions\Imports\Exceptions\RowImportFailedException;
 use Filament\Actions\Imports\ImportColumn;
 use Filament\Actions\Imports\Importer;
@@ -43,7 +42,8 @@ class PendudukImporter extends Importer
 
     /**
      * NIK yang sudah ada memperbarui data lama, sehingga mengimpor ulang aman.
-     * Wilayah baris diterjemahkan dari nama kelurahan, RW, dan RT.
+     * Wilayah baris diterjemahkan dari nama kelurahan, RW, dan RT. Staf
+     * kelurahan tidak boleh menyentuh NIK milik kelurahan lain.
      */
     public function resolveRecord(): ?Model
     {
@@ -57,22 +57,29 @@ class PendudukImporter extends Importer
             throw new RowImportFailedException('Wilayah tidak dikenal: nama kelurahan, RW, atau RT tidak cocok.');
         }
 
-        // Staf kelurahan hanya mengimpor penduduk kelurahannya sendiri.
-        $kelurahanId = app(LihatLingkupAkun::class)->kelurahanId(
-            (int) $this->import->getAttribute('user_id'),
-        );
+        $penggunaId = (int) $this->import->getAttribute('user_id');
 
-        if ($kelurahanId !== null) {
-            $wilayah = app(LihatWilayahWarga::class)->wargaDariRt($rtId);
+        $alasan = PeriksaLingkupRt::alasan($penggunaId, $rtId);
 
-            if ($wilayah === null || $wilayah->kelurahanId !== $kelurahanId) {
-                throw new RowImportFailedException('RT berada di luar kelurahan Anda.');
+        if ($alasan !== null) {
+            throw new RowImportFailedException($alasan);
+        }
+
+        $penduduk = Penduduk::query()->firstOrNew(['nik' => $this->data['nik']]);
+
+        // NIK yang sudah terdaftar di kelurahan lain tidak boleh dipindahkan
+        // maupun diubah oleh staf kelurahan (§Panel petugas).
+        if ($penduduk->exists) {
+            $alasanNikLama = PeriksaLingkupRt::alasan($penggunaId, (int) $penduduk->rt_id);
+
+            if ($alasanNikLama !== null) {
+                throw new RowImportFailedException('NIK sudah terdaftar di kelurahan lain.');
             }
         }
 
         $this->rtId = $rtId;
 
-        return Penduduk::query()->firstOrNew(['nik' => $this->data['nik']]);
+        return $penduduk;
     }
 
     public function beforeSave(): void

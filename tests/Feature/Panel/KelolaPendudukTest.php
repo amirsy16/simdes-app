@@ -76,31 +76,26 @@ it('staf kelurahan hanya melihat penduduk kelurahannya, dibatasi di query', func
     $this->seed();
     $this->actingAs(Pengguna::query()->where('username', 'staf-kelurahan')->sole());
 
-    $kelurahanSaya = DB::table('kelurahan')->where('nama', 'Bagan Pete')->value('id');
-    $kelurahanLain = DB::table('kelurahan')->where('nama', 'Rawa Sari')->value('id');
+    $pendudukSaya = Penduduk::query()->whereIn('rt_id', rtIdsKelurahan(simpulKelurahan('Bagan Pete')['kelurahanId']))->first();
+    $pendudukLain = Penduduk::query()->whereIn('rt_id', rtIdsKelurahan(simpulKelurahan('Rawa Sari')['kelurahanId']))->first();
 
-    $rtDiKelurahan = fn (int $kelurahanId) => DB::table('rt')
-        ->join('rw', 'rw.id', '=', 'rt.rw_id')
-        ->where('rw.kelurahan_id', $kelurahanId)
-        ->select('rt.id')
-        ->pluck('rt.id');
-
-    $pendudukSaya = Penduduk::query()->whereIn('rt_id', $rtDiKelurahan($kelurahanSaya))->first();
-    $pendudukLain = Penduduk::query()->whereIn('rt_id', $rtDiKelurahan($kelurahanLain))->first();
+    // Mencari NIK di luar lingkup tidak boleh menemukan apa pun: asersi ini
+    // kuat pada tingkat query, tak bergantung halaman tabel.
+    Livewire::test(ListPenduduk::class)
+        ->searchTable($pendudukSaya->nik)
+        ->assertSee($pendudukSaya->nama);
 
     Livewire::test(ListPenduduk::class)
-        ->assertCanSeeTableRecords([$pendudukSaya])
-        ->assertCanNotSeeTableRecords([$pendudukLain]);
+        ->searchTable($pendudukLain->nik)
+        ->assertDontSee($pendudukLain->nama);
 });
 
 it('staf kelurahan tidak dapat membuka warga kelurahan lain', function () {
     $this->seed();
     $this->actingAs(Pengguna::query()->where('username', 'staf-kelurahan')->sole());
 
-    $kelurahanLain = DB::table('kelurahan')->where('nama', 'Rawa Sari')->value('id');
-
     $pendudukLain = Penduduk::query()
-        ->whereIn('rt_id', DB::table('rt')->join('rw', 'rw.id', '=', 'rt.rw_id')->where('rw.kelurahan_id', $kelurahanLain)->select('rt.id'))
+        ->whereIn('rt_id', rtIdsKelurahan(simpulKelurahan('Rawa Sari')['kelurahanId']))
         ->first();
 
     Livewire::test(EditPenduduk::class, ['record' => $pendudukLain->id])->assertForbidden();
@@ -110,15 +105,13 @@ it('formulir menolak RT di luar kelurahan staf kelurahan', function () {
     $this->seed();
     $this->actingAs(Pengguna::query()->where('username', 'staf-kelurahan')->sole());
 
-    $kelurahanLain = DB::table('kelurahan')->where('nama', 'Rawa Sari')->value('id');
-    $rwLain = DB::table('rw')->where('kelurahan_id', $kelurahanLain)->orderBy('id')->value('id');
-    $rtLain = DB::table('rt')->where('rw_id', $rwLain)->orderBy('id')->value('id');
+    $simpulLain = simpulKelurahan('Rawa Sari');
 
     Livewire::test(CreatePenduduk::class)
         ->fillForm([
-            'kelurahan_id' => $kelurahanLain,
-            'rw_id' => $rwLain,
-            'rt_id' => $rtLain,
+            'kelurahan_id' => $simpulLain['kelurahanId'],
+            'rw_id' => $simpulLain['rwId'],
+            'rt_id' => $simpulLain['rtId'],
             'nik' => '1671019901010008',
             'nama' => 'Warga Luar',
             'tanggal_lahir' => '1990-01-01',
@@ -136,4 +129,23 @@ it('lingkup akun diketahui lewat use case publik Pengguna', function () {
     expect($lihat->kelurahanId((int) Pengguna::query()->where('username', 'staf-kelurahan')->value('id')))->toBe($kelurahanId)
         ->and($lihat->kelurahanId((int) Pengguna::query()->where('username', 'admin-kecamatan')->value('id')))->toBeNull()
         ->and($lihat->kelurahanId(99999))->toBeNull();
+});
+
+it('admin kecamatan melihat dan mengubah penduduk kelurahan mana pun', function () {
+    masukAdminKecamatan();
+
+    $pendudukLain = Penduduk::query()
+        ->whereIn('rt_id', rtIdsKelurahan(simpulKelurahan('Rawa Sari')['kelurahanId']))
+        ->first();
+
+    Livewire::test(ListPenduduk::class)
+        ->searchTable($pendudukLain->nik)
+        ->assertSee($pendudukLain->nama);
+
+    Livewire::test(EditPenduduk::class, ['record' => $pendudukLain->id])
+        ->fillForm(['nama' => 'Diubah Admin'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($pendudukLain->fresh()->nama)->toBe('Diubah Admin');
 });

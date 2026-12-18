@@ -5,7 +5,6 @@ namespace App\Policies;
 use App\Modules\Penduduk\Infrastructure\Model\Penduduk;
 use App\Modules\Pengguna\Application\LihatLingkupAkun;
 use App\Modules\Pengguna\Infrastructure\Model\Pengguna;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 class PendudukPolicy
@@ -36,24 +35,5 @@ class PendudukPolicy
             ->where('rt.id', $penduduk->rt_id)
             ->where('rw.kelurahan_id', $kelurahanId)
             ->exists();
-    }
-
-    /** Lingkup kelurahan untuk kueri daftar; null berarti semua kelurahan. */
-    public static function kelurahanLingkup(?Pengguna $pengguna): ?int
-    {
-        if ($pengguna === null) {
-            return null;
-        }
-
-        return app(LihatLingkupAkun::class)->kelurahanId($pengguna->id);
-    }
-
-    /** Pemakai di dalam trait/petunjuk query bila diperlukan di tempat lain. */
-    public static function batasiKelurahan(Builder $query, int $kelurahanId): Builder
-    {
-        return $query->whereIn('rt_id', DB::table('rt')
-            ->join('rw', 'rw.id', '=', 'rt.rw_id')
-            ->where('rw.kelurahan_id', $kelurahanId)
-            ->select('rt.id'));
     }
 }
